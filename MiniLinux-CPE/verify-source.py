@@ -47,8 +47,8 @@ require('hilink' not in board.lower(), 'MiniLinux-CPE must not inherit another b
 # --- 210B-E specific invariants ---
 require('reg = <0x50000 0xfb0000>;' in board,
         'The 210B-E 16MB flash layout (firmware 0x50000 +0xfb0000) is required.')
-require('mediatek,ephy-digital-mask' not in board,
-        'The 210B-E has no TF slot: all EPHY ports must stay in analog Ethernet mode.')
+require('mediatek,ephy-digital-mask = <0x18>;' in board,
+        'The EPHY3/4 digital-mode mask is required for the SD pin group.')
 sdhci = re.search(r'&sdhci \{(.*?)\};', board, re.S)
 require(sdhci and 'status = "disabled"' in sdhci.group(1),
         'The 210B-E has no TF slot: the SDHCI controller must be disabled.')
