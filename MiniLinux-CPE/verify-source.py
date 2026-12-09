@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Check device isolation after applying the custom firmware patches."""
+"""Check device isolation after applying the custom firmware patches.
+210B-E variant: no TF (SDIO) slot, no fan, no I2C OLED; 16MB flash layout."""
 import re
 import subprocess
 import sys
@@ -42,14 +43,24 @@ require('spi-max-frequency = <10000000>;' in board,
 require('compatible = "yang,minilinux-cpe", "mediatek,mt7628an-soc";' in board,
         'MiniLinux-CPE must use its own board identifier.')
 require('hilink' not in board.lower(), 'MiniLinux-CPE must not inherit another board identifier.')
-require('mediatek,ephy-digital-mask = <0x18>;' in board,
-        'The SD PORT3/4 digital-mode configuration is missing.')
+
+# --- 210B-E specific invariants ---
+require('reg = <0x50000 0xfb0000>;' in board,
+        'The 210B-E 16MB flash layout (firmware 0x50000 +0xfb0000) is required.')
+require('mediatek,ephy-digital-mask' not in board,
+        'The 210B-E has no TF slot: all EPHY ports must stay in analog Ethernet mode.')
+sdhci = re.search(r'&sdhci \{(.*?)\};', board, re.S)
+require(sdhci and 'status = "disabled"' in sdhci.group(1),
+        'The 210B-E has no TF slot: the SDHCI controller must be disabled.')
 require('mediatek,cd-poll;' in board,
-        'MiniLinux-CPE requires SD polling to bypass unreliable hardware card detection.')
+        'Keep the SD card-detect property for upstream compatibility.')
+require('pwm-fan' not in board and 'fan_pwm' not in board,
+        'The 210B-E has no fan: donor PWM-fan nodes must be removed.')
+
 network = current('target/linux/ramips/mt76x8/base-files/etc/board.d/02_network')
 require(network.count('yang,minilinux-cpe') == 2,
         'MiniLinux-CPE network and MAC-address defaults are required.')
 require('yang,minilinux-cpe)' in current(
     'target/linux/ramips/mt76x8/base-files/etc/board.d/01_leds'),
     'MiniLinux-CPE LED defaults are required.')
-print('MiniLinux-CPE device isolation verified; upstream HLK-7628N definitions unchanged.')
+print('210B-E device isolation verified; upstream HLK-7628N definitions unchanged.')
