@@ -1,6 +1,6 @@
 --- /dev/null
 +++ b/target/linux/ramips/dts/mt7628an_yang_minilinux-cpe.dts
-@@ -0,0 +1,176 @@
+@@ -0,0 +1,142 @@
 +// SPDX-License-Identifier: GPL-2.0-or-later OR MIT
 +
 +#include "mt7628an.dtsi"
@@ -11,7 +11,7 @@
 +
 +/ {
 +	compatible = "yang,minilinux-cpe", "mediatek,mt7628an-soc";
-+	model = "MiniLinux-CPE";
++	model = "210B-E 4G CPE (MT7628NN + LTE module)";
 +
 +	keys {
 +		compatible = "gpio-keys";
@@ -32,38 +32,9 @@
 +			gpios = <&gpio 44 GPIO_ACTIVE_LOW>;
 +		};
 +	};
-+
-+	/*
-+	 * GPIO46 drives a WNM6002 N-MOS gate.  GPIO46 belongs to the
-+	 * UART1 pin group, so UART1 is disabled and the group is muxed
-+	 * to GPIO below.  A low PWM frequency keeps software-PWM IRQ
-+	 * overhead reasonable on the single-core MT7628.
-+	 */
-+	fan_pwm: fan-pwm {
-+		compatible = "pwm-gpio";
-+		gpios = <&gpio 46 GPIO_ACTIVE_HIGH>;
-+		#pwm-cells = <3>;
-+	};
-+
-+	fan: pwm-fan {
-+		compatible = "pwm-fan";
-+		#cooling-cells = <2>;
-+		pwms = <&fan_pwm 0 10000000 0>;
-+		cooling-levels = <0 64 128 192 255>;
-+	};
-+};
-+
-+&pinctrl {
-+	/* EPHY3/4 are wired to TF; keep EPHY1/2 in Ethernet analog mode. */
-+	mediatek,ephy-digital-mask = <0x18>;
 +};
 +
 +&state_default {
-+	sdxc_route {
-+		groups = "esd";
-+		function = "iot";
-+	};
-+
 +	gpio {
 +		groups = "uart1";
 +		function = "gpio";
@@ -89,13 +60,8 @@
 +	status = "disabled";
 +};
 +
-+&i2c {
-+	status = "okay";
-+	clock-frequency = <400000>;
-+};
-+
 +&sdhci {
-+	status = "okay";
++	status = "disabled";
 +	mediatek,cd-poll;
 +};
 +
@@ -160,7 +126,7 @@
 +			partition@50000 {
 +				compatible = "denx,uimage";
 +				label = "firmware";
-+				reg = <0x50000 0x1fb0000>;
++				reg = <0x50000 0xfb0000>;
 +			};
 +		};
 +	};
@@ -179,22 +145,18 @@
 +};
 --- a/target/linux/ramips/image/mt76x8.mk
 +++ b/target/linux/ramips/image/mt76x8.mk
-@@ -1522,3 +1522,21 @@
+@@ -1522,3 +1522,17 @@
    IMAGE/sysupgrade.bin := append-kernel | pad-to $$$$(BLOCKSIZE) | append-rootfs | pad-rootfs | check-size | append-metadata
  endef
  TARGET_DEVICES += teltonika_rut241
 +
 +define Device/yang_minilinux-cpe
-+  IMAGE_SIZE := 32448k
-+  DEVICE_VENDOR := YANG
-+  DEVICE_MODEL := MiniLinux-CPE
-+  DEVICE_VARIANT := SDIO + USB Hub + EC200 + SSD1362 + GPIO46 Fan
++  IMAGE_SIZE := 16128k
++  DEVICE_VENDOR := Tuoshi-class
++  DEVICE_MODEL := 210B-E 4G CPE
++  DEVICE_VARIANT := MT7628NN + LTE (USB) + 16MB flash
 +  DEVICE_PACKAGES := \
-+    kmod-mmc kmod-sdhci-mt7620 \
-+    kmod-i2c-mt7628 i2c-tools \
-+    kmod-gpio-pwm kmod-hwmon-pwmfan \
-+    kmod-usb2 kmod-usb-ohci kmod-usb-storage usbutils block-mount \
-+    kmod-fs-ext4 kmod-fs-vfat kmod-nls-cp437 kmod-nls-iso8859-1 \
++    kmod-usb2 kmod-usb-ohci usbutils \
 +    kmod-usb-acm kmod-usb-serial kmod-usb-serial-option \
 +    kmod-usb-net kmod-usb-net-cdc-ether kmod-usb-net-cdc-ncm \
 +    kmod-usb-net-cdc-mbim kmod-usb-net-rndis kmod-usb-net-qmi-wwan \
@@ -209,7 +171,7 @@
  	case $board in
 +	yang,minilinux-cpe)
 +		ucidef_add_switch "switch0" \
-+			"1:lan" "2:lan" "0:wan" "6@eth0"
++			"0:lan" "1:lan" "2:lan" "6@eth0"
 +		;;
  	7links,wlr-1230|\
  	7links,wlr-1240|\
