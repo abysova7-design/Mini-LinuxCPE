@@ -1,6 +1,6 @@
 --- /dev/null
 +++ b/target/linux/ramips/dts/mt7628an_yang_minilinux-cpe.dts
-@@ -0,0 +1,142 @@
+@@ -0,0 +1,151 @@
 +// SPDX-License-Identifier: GPL-2.0-or-later OR MIT
 +
 +#include "mt7628an.dtsi"
@@ -11,7 +11,7 @@
 +
 +/ {
 +	compatible = "yang,minilinux-cpe", "mediatek,mt7628an-soc";
-+	model = "210B-E 4G CPE (MT7628NN + LTE module)";
++	model = "MiniLinux-CPE";
 +
 +	keys {
 +		compatible = "gpio-keys";
@@ -34,7 +34,16 @@
 +	};
 +};
 +
++&pinctrl {
++	mediatek,ephy-digital-mask = <0x18>;
++};
++
 +&state_default {
++	sdxc_route {
++		groups = "esd";
++		function = "iot";
++	};
++
 +	gpio {
 +		groups = "uart1";
 +		function = "gpio";
