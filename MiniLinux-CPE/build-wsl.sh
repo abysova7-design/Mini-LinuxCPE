@@ -144,7 +144,7 @@ grep -q 'model = "MiniLinux-CPE";' target/linux/ramips/dts/mt7628an_yang_minilin
 grep -q 'groups = "sdmode";' target/linux/ramips/dts/mt7628an.dtsi
 grep -q 'function = "sdxc";' target/linux/ramips/dts/mt7628an.dtsi
 grep -q 'no-1-8-v;' target/linux/ramips/dts/mt7628an.dtsi
-grep -Fq 'mediatek,ephy-digital-mask = <0x18>;' target/linux/ramips/dts/mt7628an_yang_minilinux-cpe.dts
+grep -Fq 'mediatek,ephy-digital-mask = <0x00>;' target/linux/ramips/dts/mt7628an_yang_minilinux-cpe.dts
 grep -q 'groups = "esd";' target/linux/ramips/dts/mt7628an_yang_minilinux-cpe.dts
 grep -q 'function = "iot";' target/linux/ramips/dts/mt7628an_yang_minilinux-cpe.dts
 test -f target/linux/ramips/patches-6.12/810-pinctrl-mt76x8-select-ephy-digital-ports.patch
