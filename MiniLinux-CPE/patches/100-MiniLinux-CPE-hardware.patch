@@ -35,7 +35,7 @@
 +};
 +
 +&pinctrl {
-+	mediatek,ephy-digital-mask = <0x18>;
++	mediatek,ephy-digital-mask = <0x00>;
 +};
 +
 +&state_default {
@@ -180,7 +180,7 @@
  	case $board in
 +	yang,minilinux-cpe)
 +		ucidef_add_switch "switch0" \
-+			"0:lan" "1:lan" "2:lan" "6@eth0"
++			"0:lan" "1:lan" "2:lan" "3:lan" "4:lan" "6@eth0"
 +		;;
  	7links,wlr-1230|\
  	7links,wlr-1240|\
