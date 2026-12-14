@@ -1,8 +1,10 @@
 #!/bin/sh
-# 210B-E: гостевой портал — uhttpd на :2080 + правила nft применяются из rc.local
+# 210B-E: гостевой портал — uhttpd :2080 + RFC8910 (телефоны сами открывают портал)
 uci -q add uhttpd uhttpd
 uci -q set uhttpd.@uhttpd[-1].listen_http='0.0.0.0:2080'
 uci -q set uhttpd.@uhttpd[-1].home='/www/portal'
 uci -q set uhttpd.@uhttpd[-1].cgi_prefix='/cgi-bin'
 uci -q commit uhttpd
+uci -q add_list dhcp.lan.dhcp_option='114,http://192.168.1.1:2080/'
+uci -q commit dhcp
 chmod 755 /www/portal/cgi-bin/guest-auth 2>/dev/null
