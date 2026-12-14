@@ -1,0 +1,21 @@
+#!/bin/sh
+echo "Content-type: text/plain"
+echo ""
+ACTION="${QUERY_STRING##*action=}"
+PID=$(pidof xray)
+case "$ACTION" in
+  off)
+    [ -n "$PID" ] && kill $PID 2>/dev/null
+    nft -f /etc/guestportal-off.nft 2>/dev/null
+    echo "VPN_STOPPED — трафик идёт напрямую"
+    ;;
+  on)
+    [ -z "$PID" ] && { ( xray run -c /etc/xray/config.json >/tmp/xray.log 2>&1 & ); sleep 2; }
+    nft -f /etc/guestportal.nft 2>/dev/null
+    echo "VPN_RUNNING — трафик через VLESS (автопинг/переключение нодов)"
+    ;;
+  status)
+    if [ -n "$PID" ]; then echo "RUNNING pid=$PID"; else echo "STOPPED"; fi
+    ;;
+  *) echo "usage: ?action=on|off|status";;
+esac
