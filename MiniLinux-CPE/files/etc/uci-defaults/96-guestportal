@@ -1,0 +1,8 @@
+#!/bin/sh
+# 210B-E: гостевой портал — uhttpd на :2080 + правила nft применяются из rc.local
+uci -q add uhttpd uhttpd
+uci -q set uhttpd.@uhttpd[-1].listen_http='0.0.0.0:2080'
+uci -q set uhttpd.@uhttpd[-1].home='/www/portal'
+uci -q set uhttpd.@uhttpd[-1].cgi_prefix='/cgi-bin'
+uci -q commit uhttpd
+chmod 755 /www/portal/cgi-bin/guest-auth 2>/dev/null
