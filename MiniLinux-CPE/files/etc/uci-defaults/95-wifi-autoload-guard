@@ -1,0 +1,5 @@
+#!/bin/sh
+# 210B-E: ЗАПРЕЩАЕМ раннюю автозагрузку wifi-модулей (probe на холодную вешает шину).
+# Загрузка выполняется из /etc/rc.local с задержкой после полного старта.
+rm -f /etc/modules.d/cfg80211 /etc/modules.d/mac80211 /etc/modules.d/mt76 /etc/modules.d/mt7603e
+rm -f /etc/modules.d/kmod-cfg80211 /etc/modules.d/kmod-mac80211 /etc/modules.d/kmod-mt76 /etc/modules.d/kmod-mt7603
