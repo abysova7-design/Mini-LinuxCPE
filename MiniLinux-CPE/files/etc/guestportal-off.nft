@@ -1,6 +1,4 @@
 #!/usr/sbin/nft -f
-table inet guestportal
-delete table inet guestportal 2>/dev/null || true
 table inet guestportal {
     chain dstnat { type nat hook prerouting priority dstnat - 5; policy accept; }
     chain forward { type filter hook forward priority filter + 5; policy accept; }
