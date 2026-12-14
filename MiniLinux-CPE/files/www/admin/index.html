@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Админка — VPN 210B-E</title>
+<style>
+  body { background:#101418; color:#dfe6ef; font-family: 'Segoe UI', Arial, sans-serif;
+         display:flex; flex-direction:column; align-items:center; min-height:100vh; padding:40px 16px; }
+  h1 { font-size:20px; color:#7fb0ff; margin-bottom:4px; }
+  .sub { color:#7d8794; font-size:13px; margin-bottom:24px; }
+  .panel { background:#171d24; border:1px solid #2a3340; border-radius:12px; padding:24px; width:100%; max-width:420px; }
+  .row { display:flex; justify-content:space-between; align-items:center; margin:12px 0; font-size:14px; }
+  .val { font-weight:bold; color:#9fd08a; }
+  button { width:100%; padding:14px; font-size:15px; border:none; border-radius:8px; margin-top:10px; cursor:pointer; }
+  .on  { background:#2f7d3a; color:#fff; }
+  .off { background:#a83434; color:#fff; }
+  #st { font-size:13px; color:#9fb0c3; margin-top:14px; white-space:pre-wrap; }
+  a.back { color:#5f8fd0; font-size:12px; margin-top:18px; display:inline-block; }
+</style>
+</head>
+<body>
+<h1>VPN 210B-E — управление</h1>
+<div class="sub">xray VLESS + автопереключение нодов</div>
+<div class="panel">
+  <div class="row"><span>Состояние:</span><span class="val" id="state">…</span></div>
+  <div class="row"><span>Процесс xray:</span><span id="proc">…</span></div>
+  <button class="on"  onclick="toggle('on')">ВКЛЮЧИТЬ VPN</button>
+  <button class="off" onclick="toggle('off')">ВЫКЛЮЧИТЬ VPN (прямой канал)</button>
+  <div id="st"></div>
+</div>
+<a class="back" href="/">← на главную</a>
+<script>
+function upd() {
+  fetch('/cgi-bin/vpn-toggle?action=status').then(r=>r.text()).then(t=>{
+    document.getElementById('state').innerText = t.includes('RUNNING') ? 'РАБОТАЕТ' : 'ВЫКЛЮЧЕН';
+    document.getElementById('proc').innerText = t.includes('RUNNING') ? 'активен' : 'остановлен';
+    document.getElementById('st').innerText = t;
+  });
+}
+function toggle(a) {
+  fetch('/cgi-bin/vpn-toggle?action=' + a).then(r=>r.text()).then(t=>{
+    document.getElementById('st').innerText = t; setTimeout(upd, 800);
+  });
+}
+upd();
+</script>
+</body>
+</html>
