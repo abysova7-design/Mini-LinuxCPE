@@ -1,0 +1,6 @@
+#!/bin/sh
+# 210B-E: LuCI 26 (ucode) — правильный префикс вместо донорского lua_prefix
+uci -q delete uhttpd.main.lua_prefix
+uci -q delete uhttpd.main.ucode_prefix
+uci -q add_list uhttpd.main.ucode_prefix='/cgi-bin/luci=/usr/share/ucode/luci/uhttpd.uc'
+uci -q commit uhttpd
