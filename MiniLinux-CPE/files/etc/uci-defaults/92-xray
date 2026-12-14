@@ -1,0 +1,6 @@
+#!/bin/sh
+# 210B-E: xray-core — конфиг уже в files(/etc/xray/config.json), включаем сервис
+uci -q set xray.main=xray
+uci -q set xray.main.enabled='1'
+uci -q set xray.main.configpath='/etc/xray/config.json'
+uci -q commit xray
