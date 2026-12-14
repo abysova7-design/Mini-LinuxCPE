@@ -1,0 +1,21 @@
+#!/bin/sh
+# Гостевая авторизация: добавляем MAC/IP клиента в разрешённые nft-сеты
+IP="$REMOTE_ADDR"
+[ -z "$IP" ] && IP="${QUERY_STRING##*ip=}"
+
+MAC=$(grep -i "^$IP " /proc/net/arp 2>/dev/null | awk '{print $4}' | head -1)
+[ -z "$MAC" ] && MAC=$(ip neigh show "$IP" 2>/dev/null | awk '{print $5}' | head -1)
+
+echo "Content-type: text/plain"
+echo ""
+
+if [ -n "$MAC" ] && [ "$MAC" != "00:00:00:00:00:00" ]; then
+  nft add element inet guestportal allowed_ip { $IP timeout 12h } 2>/dev/null
+  nft add element inet guestportal allowed_mac { $MAC timeout 12h } 2>/dev/null 2>&1
+  echo "AUTH_OK $IP $MAC"
+  echo "Доступ открыт. Можете закрыть эту страницу."
+else
+  nft add element inet guestportal allowed_ip { $IP timeout 12h } 2>/dev/null
+  echo "AUTH_OK_IP $IP (MAC не найден — разблокирован по IP)"
+  echo "Доступ открыт. Можете закрыть эту страницу."
+fi
