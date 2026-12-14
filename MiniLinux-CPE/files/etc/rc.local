@@ -1,23 +1,8 @@
 # Put your custom commands here that should be executed once the
 # init process has completed.
 
-# --- 210B-E: задержанная загрузка Wi-Fi (холодный probe вешает шину) ---
-(sleep 25
-  modprobe cfg80211 2>/dev/null
-  modprobe mac80211 2>/dev/null
-  modprobe mt76 2>/dev/null
-  modprobe mt7603e 2>/dev/null
-  sleep 3
-  wifi up >/tmp/wifi-up.log 2>&1
-  echo "$(date) wifi loaded" >> /tmp/wifi-up.log
-) >/dev/null 2>&1 &
-
-# --- 210B-E: гостевой портал (nft-правила) ---
+# --- 210B-E: гостевой портал (nft-правила); delete перед load обязателен ---
+nft delete table inet guestportal 2>/dev/null
 nft -f /etc/guestportal.nft 2>/dev/null
-
-# --- 210B-E: xray VPN ---
-if [ -f /etc/xray/config.json ] && [ -x /usr/bin/xray ]; then
-  ( xray run -c /etc/xray/config.json >/tmp/xray.log 2>&1 & ) >/dev/null 2>&1
-fi
 
 exit 0
