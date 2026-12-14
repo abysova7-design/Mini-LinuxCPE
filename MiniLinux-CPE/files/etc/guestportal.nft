@@ -1,7 +1,4 @@
 #!/usr/sbin/nft -f
-table inet guestportal
-delete table inet guestportal 2>/dev/null || true
-
 table inet guestportal {
     set allowed_ip {
         type ipv4_addr
@@ -10,7 +7,6 @@ table inet guestportal {
     }
     chain dstnat {
         type nat hook prerouting priority dstnat - 5; policy accept;
-        iifname "br-lan" ip saddr @allowed_ip ip daddr != 192.168.1.1 tcp dport { 80, 443 } redirect to :12345
         iifname "br-lan" ip daddr != 192.168.1.1 ip saddr != @allowed_ip tcp dport 80 redirect to :2080
         iifname "br-lan" ip daddr != 192.168.1.1 ip saddr != @allowed_ip tcp dport 443 reject
         iifname "br-lan" ip daddr != 192.168.1.1 ip saddr != @allowed_ip jump guest_block
