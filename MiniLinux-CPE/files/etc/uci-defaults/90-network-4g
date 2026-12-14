@@ -1,0 +1,7 @@
+#!/bin/sh
+# 210B-E: 4G модем EC200T (ECM usb0) как WAN
+uci -q set network.wan=interface
+uci -q set network.wan.proto='dhcp'
+uci -q set network.wan.device='usb0'
+uci -q set network.wan.metric='10'
+uci -q commit network
